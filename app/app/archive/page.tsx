@@ -17,6 +17,11 @@ export default function ArchivePage() {
 
   const ViewComponent = viewMode === "grid" ? BookmarkGrid : BookmarkList
 
+  const handleAddBookmark = async (url: string) => {
+    const addItem = useStore.getState().addItem
+    await addItem(url)
+  }
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
       <div className="mb-6 flex items-center gap-2">
@@ -35,6 +40,7 @@ export default function ArchivePage() {
         onToggleReadLater={toggleReadLater}
         onDelete={deleteItem}
         onUpdate={updateItem}
+        onAddBookmark={handleAddBookmark}
       />
     </div>
   )

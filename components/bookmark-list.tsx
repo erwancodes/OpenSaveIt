@@ -35,6 +35,7 @@ interface BookmarkListProps {
   onToggleReadLater: (id: string) => void
   onDelete: (id: string) => void
   onUpdate: (id: string, patch: Partial<OSItem>) => void
+  onAddBookmark: (url: string) => Promise<void>
 }
 
 export function BookmarkList({
@@ -45,6 +46,7 @@ export function BookmarkList({
   onToggleReadLater,
   onDelete,
   onUpdate,
+  onAddBookmark,
 }: BookmarkListProps) {
   const [editItem, setEditItem] = useState<OSItem | null>(null)
 

@@ -9,15 +9,17 @@ import {
   Pencil,
   Trash2,
   ExternalLink,
+  MoreVertical,
 } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
 import { EditDialog } from "@/components/edit-dialog"
 import type { OSItem } from "@/lib/schema"
 import {
@@ -51,167 +53,117 @@ export function BookmarkCard({
     <>
       <Card
         className={cn(
-          "group relative flex flex-col overflow-hidden transition-all hover:shadow-md",
-          item.pinned && "border-indigo-300 dark:border-indigo-700"
+          "group relative flex flex-col overflow-hidden transition-all hover:border-primary/50",
+          item.pinned && "border-indigo-500/50"
         )}
       >
-        {/* Header: Favicon + Title + URL + Actions */}
-        <div className="flex items-start gap-2 p-3 pb-0">
-          <Image
-            src={item.favicon || "/placeholder.svg"}
-            alt=""
-            width={20}
-            height={20}
-            className="mt-0.5 shrink-0 rounded-sm"
-            unoptimized
-          />
-          <div className="min-w-0 flex-1">
-            <a
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="line-clamp-1 text-sm font-medium hover:text-indigo-600 dark:hover:text-indigo-400"
-            >
-              {item.title}
-            </a>
+        {/* OG Image */}
+        <a
+          href={item.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="relative block aspect-video w-full overflow-hidden bg-muted"
+        >
+          {item.ogImage && !imgError ? (
+            <Image
+              src={item.ogImage}
+              alt={item.title}
+              fill
+              className="object-cover"
+              unoptimized
+              onError={() => setImgError(true)}
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center">
+              <ExternalLink className="h-8 w-8 text-muted-foreground" />
+            </div>
+          )}
+
+          {/* Actions overlay on hover */}
+          <div className="absolute right-2 top-2 opacity-0 transition-opacity group-hover:opacity-100">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 bg-card/90 backdrop-blur"
+                >
+                  <MoreVertical className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onClick={() => onPin(item.id)}>
+                  <Pin className="mr-2 h-4 w-4" />
+                  {item.pinned ? "Unpin" : "Pin"}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onToggleReadLater(item.id)}>
+                  <BookmarkPlus className="mr-2 h-4 w-4" />
+                  {item.readLater ? "Remove from Read Later" : "Read Later"}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setEditOpen(true)}>
+                  <Pencil className="mr-2 h-4 w-4" />
+                  Edit
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => onArchive(item.id)}>
+                  <Archive className="mr-2 h-4 w-4" />
+                  Archive
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => onDelete(item.id)}
+                  className="text-red-500 focus:text-red-600"
+                >
+                  <Trash2 className="mr-2 h-4 w-4" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </a>
+
+        {/* Card content */}
+        <div className="flex flex-1 flex-col p-3">
+          {/* Favicon + Domain */}
+          <div className="mb-1 flex items-center gap-2">
+            <Image
+              src={item.favicon || "/placeholder.svg"}
+              alt=""
+              width={16}
+              height={16}
+              className="shrink-0 rounded-sm"
+              unoptimized
+            />
             <p className="line-clamp-1 text-xs text-muted-foreground">
               {getHostname(item.url)}
             </p>
           </div>
 
-          {/* Action buttons - visible on hover */}
-          <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7"
-                  onClick={() => onPin(item.id)}
+          {/* Title */}
+          <h3 className="mb-2 line-clamp-2 text-sm font-medium text-foreground">
+            {item.title}
+          </h3>
+
+          {/* Tags */}
+          {item.tags.length > 0 && (
+            <div className="mt-auto flex flex-wrap gap-1">
+              {item.tags.slice(0, 3).map((tag) => (
+                <Badge
+                  key={tag}
+                  variant="secondary"
+                  className="text-[10px] px-1.5 py-0"
                 >
-                  <Pin
-                    className={cn(
-                      "h-3.5 w-3.5",
-                      item.pinned && "fill-indigo-500 text-indigo-500"
-                    )}
-                  />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                {item.pinned ? "Unpin" : "Pin"}
-              </TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7"
-                  onClick={() => onToggleReadLater(item.id)}
+                  {tag}
+                </Badge>
+              ))}
+              {item.tags.length > 3 && (
+                <Badge
+                  variant="secondary"
+                  className="text-[10px] px-1.5 py-0"
                 >
-                  <BookmarkPlus
-                    className={cn(
-                      "h-3.5 w-3.5",
-                      item.readLater &&
-                        "fill-amber-500 text-amber-500"
-                    )}
-                  />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Read Later</TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7"
-                  onClick={() => setEditOpen(true)}
-                >
-                  <Pencil className="h-3.5 w-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Edit</TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7"
-                  onClick={() => onArchive(item.id)}
-                >
-                  <Archive className="h-3.5 w-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>Archive</TooltipContent>
-            </Tooltip>
-
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-7 w-7"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </Button>
-                </a>
-              </TooltipTrigger>
-              <TooltipContent>Open</TooltipContent>
-            </Tooltip>
-          </div>
-        </div>
-
-        {/* OG Image */}
-        {item.ogImage && !imgError ? (
-          <div className="mx-3 mt-2 overflow-hidden rounded-md bg-muted">
-            <Image
-              src={item.ogImage}
-              alt=""
-              width={400}
-              height={90}
-              className="h-[90px] w-full object-cover"
-              unoptimized
-              onError={() => setImgError(true)}
-            />
-          </div>
-        ) : (
-          <div className="mx-3 mt-2 h-[90px] rounded-md bg-muted/50" />
-        )}
-
-        {/* Description */}
-        {item.description && (
-          <p className="line-clamp-2 px-3 pt-2 text-xs text-muted-foreground">
-            {item.description}
-          </p>
-        )}
-
-        {/* Footer: Tags + Timestamp */}
-        <div className="mt-auto flex flex-wrap items-center gap-1 px-3 pb-3 pt-2">
-          {item.tags.map((tag) => (
-            <Badge
-              key={tag}
-              variant="secondary"
-              className={cn(
-                "text-[10px] px-1.5 py-0",
-                getTagColor(tag)
+                  +{item.tags.length - 3}
+                </Badge>
               )}
-            >
-              {tag}
-            </Badge>
-          ))}
-          <span className="ml-auto text-[10px] text-muted-foreground">
-            {formatRelativeDate(item.savedAt)}
-          </span>
+            </div>
+          )}
         </div>
       </Card>
 

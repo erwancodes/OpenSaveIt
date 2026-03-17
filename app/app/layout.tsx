@@ -3,7 +3,7 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Bookmark, Plus, Sparkles, Settings } from "lucide-react"
+import { Bookmark, Settings, Sparkles } from "lucide-react"
 import { Toaster } from "sonner"
 import { Button } from "@/components/ui/button"
 import { SearchBar } from "@/components/search-bar"
@@ -25,7 +25,6 @@ export default function AppLayout({
   const [apiKeyOpen, setApiKeyOpen] = useState(false)
   const router = useRouter()
   const addItem = useStore((s) => s.addItem)
-  const updateItem = useStore((s) => s.updateItem)
   const { searchQuery, setSearchQuery } = useSearch()
 
   const handleSave = async (url: string, meta?: OGMetadata) => {
@@ -34,57 +33,65 @@ export default function AppLayout({
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-background">
       {/* Top Nav */}
-      <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3">
+      <header className="sticky top-0 z-20 border-b border-border bg-card/80 backdrop-blur">
+        <div className="flex items-center gap-4 px-6 py-3">
+          {/* Logo */}
           <Link
             href="/app"
-            className="flex shrink-0 items-center gap-2 font-semibold"
+            className="flex shrink-0 items-center gap-2 font-semibold text-foreground"
           >
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600">
               <Bookmark className="h-4 w-4 text-white" />
             </div>
-            <span className="hidden sm:inline">OpenSaveIt</span>
+            <span>OpenSaveIt</span>
           </Link>
 
-          <SearchBar
-            value={searchQuery}
-            onChange={setSearchQuery}
-          />
+          {/* Center Search + IA + Theme */}
+          <div className="flex flex-1 items-center justify-center">
+            <div className="flex items-center gap-2">
+              <div className="w-full max-w-2xl">
+                <SearchBar
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                />
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setApiKeyOpen(true)}
+              >
+                <Sparkles className="h-4 w-4" />
+              </Button>
+              <ThemeToggle />
+            </div>
+          </div>
 
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              className="gap-1.5 bg-indigo-600 hover:bg-indigo-700"
-              onClick={() => setSaveDialogOpen(true)}
-            >
-              <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Add link</span>
-            </Button>
-
+          {/* Right Actions */}
+          <div className="flex shrink-0 items-center gap-2">
             <Button
               variant="ghost"
-              size="icon"
-              onClick={() => setApiKeyOpen(true)}
-              aria-label="AI Settings"
+              size="sm"
+              onClick={() => setSaveDialogOpen(true)}
             >
-              <Sparkles className="h-4 w-4" />
+              <Bookmark className="mr-2 h-4 w-4" />
+              Advanced add
             </Button>
-
-            <Link href="/app/settings">
-              <Button variant="ghost" size="icon" aria-label="Settings">
-                <Settings className="h-4 w-4" />
-              </Button>
-            </Link>
-
-            <ThemeToggle />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => router.push("/app/settings")}
+            >
+              <Settings className="mr-2 h-4 w-4" />
+              Settings
+            </Button>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1">{children}</main>
+      {/* Page Content */}
+      <main className="flex-1 bg-background">{children}</main>
 
       {/* Dialogs */}
       <SaveDialog
@@ -97,7 +104,7 @@ export default function AppLayout({
         onAddLink={() => setSaveDialogOpen(true)}
         onOpenAI={() => setApiKeyOpen(true)}
       />
-      <Toaster richColors />
+      <Toaster richColors theme="dark" />
     </div>
   )
 }

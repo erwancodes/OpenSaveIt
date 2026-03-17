@@ -67,14 +67,14 @@ export function AIChat({ onOpenApiKeyDialog }: AIChatProps) {
   return (
     <>
       {/* AI Bar - Fixed at bottom */}
-      <div className="border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="border-t border-border bg-card/50 backdrop-blur">
         <form
           onSubmit={handleBarSubmit}
-          className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3"
+          className="mx-auto flex max-w-5xl items-center gap-3 px-6 py-3"
         >
           <Sparkles className="h-5 w-5 shrink-0 text-indigo-500" />
           <Input
-            placeholder='Ask your bookmarks — "Find everything about React hooks"'
+            placeholder='Ask AI about your bookmarks...'
             value={barInput}
             onChange={(e) => setBarInput(e.target.value)}
             className="flex-1"
@@ -91,7 +91,7 @@ export function AIChat({ onOpenApiKeyDialog }: AIChatProps) {
           <Button
             type="submit"
             size="sm"
-            className="shrink-0 bg-indigo-600 hover:bg-indigo-700"
+            className="shrink-0 bg-indigo-600 text-white hover:bg-indigo-700"
           >
             Ask
           </Button>
@@ -123,8 +123,8 @@ export function AIChat({ onOpenApiKeyDialog }: AIChatProps) {
                     )}
                   >
                     {role === "assistant" && (
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-950">
-                        <Bot className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                        <Bot className="h-4 w-4 text-primary" />
                       </div>
                     )}
                     <div
@@ -132,7 +132,7 @@ export function AIChat({ onOpenApiKeyDialog }: AIChatProps) {
                         "max-w-[80%] rounded-lg px-3 py-2 text-sm",
                         role === "user"
                           ? "bg-indigo-600 text-white"
-                          : "bg-muted"
+                          : "bg-muted text-foreground"
                       )}
                     >
                       <p className="whitespace-pre-wrap">
@@ -140,8 +140,8 @@ export function AIChat({ onOpenApiKeyDialog }: AIChatProps) {
                       </p>
                     </div>
                     {role === "user" && (
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-200 dark:bg-zinc-800">
-                        <User className="h-4 w-4" />
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted">
+                        <User className="h-4 w-4 text-muted-foreground" />
                       </div>
                     )}
                   </div>
@@ -149,11 +149,11 @@ export function AIChat({ onOpenApiKeyDialog }: AIChatProps) {
                 })}
               {isLoading && (
                 <div className="flex gap-3">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-950">
-                    <Bot className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                    <Bot className="h-4 w-4 text-primary" />
                   </div>
                   <div className="rounded-lg bg-muted px-3 py-2">
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
                   </div>
                 </div>
               )}
@@ -162,7 +162,7 @@ export function AIChat({ onOpenApiKeyDialog }: AIChatProps) {
 
           <form
             onSubmit={handleSheetSubmit}
-            className="flex gap-2 border-t pt-4"
+            className="flex gap-2 border-t border-border pt-4"
           >
             <Input
               placeholder="Ask something..."
@@ -173,7 +173,7 @@ export function AIChat({ onOpenApiKeyDialog }: AIChatProps) {
             <Button
               type="submit"
               size="icon"
-              className="shrink-0 bg-indigo-600 hover:bg-indigo-700"
+              className="shrink-0 bg-indigo-600 text-white hover:bg-indigo-700"
               disabled={isLoading}
             >
               <Send className="h-4 w-4" />

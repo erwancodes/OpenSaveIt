@@ -12,7 +12,6 @@ import { TagFilter } from "@/components/tag-filter"
 import { ViewToggle } from "@/components/view-toggle"
 import { AIChat } from "@/components/ai-chat"
 import { ApiKeyDialog } from "@/components/api-key-dialog"
-import { Separator } from "@/components/ui/separator"
 
 type FilterView = "all" | "pinned" | "readlater" | "archive"
 
@@ -85,11 +84,16 @@ export default function DashboardPage() {
 
   const ViewComponent = viewMode === "grid" ? BookmarkGrid : BookmarkList
 
+  const handleAddBookmark = async (url: string) => {
+    const addItem = useStore.getState().addItem
+    await addItem(url)
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-4">
-        {/* Sub Nav */}
-        <div className="flex items-center justify-between gap-4">
+      <div className="w-full flex-1 px-6 py-4">
+        {/* Filters Bar */}
+        <div className="mb-4 flex items-center justify-between gap-4">
           <CollectionSidebar
             activeView={activeView}
             onViewChange={setActiveView}
@@ -98,17 +102,17 @@ export default function DashboardPage() {
           <ViewToggle viewMode={viewMode} onViewModeChange={setViewMode} />
         </div>
 
-        <Separator className="my-3" />
-
         {/* Tag Row */}
-        <TagFilter
-          tags={tags}
-          activeTags={activeTags}
-          onToggleTag={handleToggleTag}
-          onClearAll={() => setActiveTags([])}
-        />
-
-        {tags.length > 0 && <Separator className="my-3" />}
+        {tags.length > 0 && (
+          <div className="mb-4">
+            <TagFilter
+              tags={tags}
+              activeTags={activeTags}
+              onToggleTag={handleToggleTag}
+              onClearAll={() => setActiveTags([])}
+            />
+          </div>
+        )}
 
         {/* Bookmark Grid/List */}
         <ViewComponent
@@ -119,6 +123,7 @@ export default function DashboardPage() {
           onToggleReadLater={toggleReadLater}
           onDelete={deleteItem}
           onUpdate={updateItem}
+          onAddBookmark={handleAddBookmark}
         />
       </div>
 
